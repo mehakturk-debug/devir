@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>2026 Devir Denetim Paneli v2.0</title>
+    <style>
+        :root {
+            --primary: #1a252f; --success: #27ae60; --bg: #f0f2f5; --card: #ffffff;
+            --text: #2c3e50; --accent: #2980b9; --completed-bg: #e8f5e9;
+        }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
+        .header { 
+            position: sticky; top: 0; z-index: 1000; background: var(--primary); 
+            color: white; padding: 15px 30px; border-radius: 12px; 
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .progress-box { width: 40%; }
+        .bar-bg { background: #444; height: 12px; border-radius: 6px; overflow: hidden; margin-top: 8px; }
+        #progress-bar { background: var(--success); height: 100%; width: 0%; transition: width 0.4s ease; }
+        
+        .container { max-width: 1100px; margin: 20px auto; }
+        .category-card { 
+            background: var(--card); border-radius: 12px; margin-bottom: 25px; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05); overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .category-header { 
+            background: #f8f9fa; padding: 15px 20px; border-left: 5px solid var(--accent);
+            font-weight: bold; color: var(--primary);
+        }
+        #completed-section .category-header { border-left-color: var(--success); color: var(--success); }
+
+        .item { 
+            display: flex; align-items: center; padding: 12px 20px; 
+            border-bottom: 1px solid #eee; transition: all 0.3s ease;
+        }
+        .item.completed { background: var(--completed-bg); opacity: 0.9; }
+        .item.completed .item-text { text-decoration: line-through; color: #2e7d32; }
+        
+        .checkbox-wrapper { margin-right: 15px; }
+        input[type="checkbox"] { width: 22px; height: 22px; cursor: pointer; }
+        
+        .item-body { flex: 1; }
+        .item-text { font-size: 0.95em; font-weight: 500; }
+        .advice { font-size: 0.82em; color: #7f8c8d; margin-top: 4px; display: block; }
+        
+        .btn-audio { 
+            background: none; border: 1px solid #ddd; padding: 8px; border-radius: 50%;
+            cursor: pointer; transition: 0.2s; font-size: 1.1em;
+        }
+        .btn-audio:hover { background: var(--accent); color: white; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div>
+        <h2 style="margin:0">2026 Devir Kontrol Paneli</h2>
+        <small>Otomatik Kategorize Edilen Dinamik Liste</small>
+    </div>
+    <div class="progress-box">
+        <div style="display:flex; justify-content: space-between">
+            <span>İlerleme: <span id="perc">0%</span></span>
+            <span><span id="count">0</span> / 84</span>
+        </div>
+        <div class="bar-bg"><div id="progress-bar"></div></div>
+    </div>
+</div>
+
+<div class="container" id="main-container">
+    </div>
+
+<hr style="border: 0; height: 2px; background: #ccc; margin: 40px 0;">
+
+<div class="container">
+    <div class="category-card" id="completed-section">
+        <div class="category-header">✅ TAMAMLANAN İŞLEMLER</div>
+        <div id="completed-list">
+            </div>
+    </div>
+</div>
+
+<script>
+const data = [
+    { cat: "1. Kasa ve Nakit Mevcutları (100-118)", items: [
+        { sn: 1, q: "100.01 Nakit Kasa Hesabı defter ve 31.12.2025 tarihli kasa sayım tutanağı ile mutabık mı?", a: "Kasayı fiilen sayın ve tutanağı ıslak imzalı taratarak sisteme ekleyin." },
+        { sn: 2, q: "100.02 Dolar Kasası 31.12.2025 itibariyle tutar ve stok olarak mutabık mı?", a: "Dolar bakiyesini TCMB 31 Aralık efektif alış kuruyla değerlemeyi unutmayın." },
+        { sn: 3, q: "100.03 Euro Kasası 31.12.2025 itibariyle tutar ve stok olarak mutabık mı?", a: "Euro mevcudunu sayın, kur farkı kaydını 646 veya 656 hesaplara aktarın." },
+        { sn: 4, q: "100.03 Alışveriş Çeki Hesabı 31.12.2025 sayım tutanağı ile mutabık mı?", a: "Eldeki fiziki çekleri seri numarasına göre kontrol edin." },
+        { sn: 5, q: "100.99 Diğer Kasa Hesabı tutar ve stok olarak mutabık mı?", a: "Ana kasalar dışındaki tüm yardımcı kasaları sıfırlayın veya mutabık kalın." },
+        { sn: 6, q: "101.01 Alınan Çekler Hesabı 31.12.2025 sayım tutanağı ile adet/tutar mutabık mı?", a: "Portföydeki çekleri tek tek tarayın, vadesi geçenleri 101.03'e alın." },
+        { sn: 7, q: "Alınan Çekler (Tahsilde, Vadesi Geçmiş, Resmi) doğru tasnif edilmiş mi?", a: "Çeklerin statüsünü kontrol edin; bankada olanları banka ekstresiyle doğrulayın." },
+        { sn: 8, q: "102.01 TL Banka Hesapları 31.12.2025 ekstresi ve mizan ile mutabık mı?", a: "Bankadan onaylı ekstre alın. Kayıtsız hiçbir banka hareketi kalmamalı." },
+        { sn: 9, q: "103.01 Verilen Çekler güncel mi? Tüm çekler sisteme işlenmiş mi?", a: "Verilen çeklerin karşı tarafça tahsil edilip edilmediğini kontrol edin." },
+        { sn: 10, q: "108.01 Kredi Kartı (POS) hesapları banka ekstresi ile mutabık mı?", a: "POS komisyon kesintilerini giderleştirdiğinizden emin olun." },
+        { sn: 11, q: "118 Diğer Menkul Kıymetler hesapları ve stok kayıtları güncel mi?", a: "Fon ve hisse senedi gibi kıymetlerin yıl sonu piyasa değerlemesini yapın." }
+    ]},
+    { cat: "2. Ticari Alacaklar ve Depozitolar (120-136)", items: [
+        { sn: 12, q: "120.01 Alacaklarımız hesapları fiili durumla mutabık mı?", a: "Borçlu carilere mutabakat mektubu gönderin, dönmeyenleri şüpheli alacak yönünden inceleyin." },
+        { sn: 13, q: "121 Alacak Senetleri hesabı mizan ve kasa tutanağı ile mutabık mı?", a: "Senetlerin fiziki mevcudunu kasada doğrulayın." },
+        { sn: 14, q: "Alacak Senetleri (Portföy, Tahsil, Vadesi Geçmiş) tasnif edildi mi?", a: "Vadesi geçen senetler için yasal süreci ve karşılık ayırmayı değerlendirin." },
+        { sn: 15, q: "126.01.01 Personel Kira Depozitoları güncel mi?", a: "Depozitoların 630 hesaba yanlışlıkla atılmadığından emin olun." },
+        { sn: 16, q: "126.01.02 Kurum Kira Depozito hesapları güncel mi?", a: "Kira kontratlarındaki depozito tutarları ile hesap bakiyesini eşitleyin." },
+        { sn: 17, q: "126.02 Teminatlar (Elektrik, Su, Doğalgaz) sisteme kaydedildi mi?", a: "Abonelik depozitolarını faturalar üzerinden kontrol edip güncelleyin." },
+        { sn: 18, q: "131.01 Aktarılan Kâr hesabı diğer kurumla mutabık mı?", a: "Bağlı ortaklık veya kurumlarla karşılıklı mizan kontrolü yapın." },
+        { sn: 19, q: "Kurum/Anaokulu destek transferleri 136.01/336.01 kodlarında mı?", a: "Yardım hesaplarını (600/630) borç/alacak ilişkisinde kullanmayın." },
+        { sn: 20, q: "136.01 Kurumlardan Alacaklar mutabakatları tam mı?", a: "Tüm kurum carilerinin türünü 'KURUM' olarak güncelleyin." },
+        { sn: 21, q: "136.02 Kira Alacakları tahakkuk ve tahsilat kayıtları sıhhatli mi?", a: "Aralık ayı kira faturasını/tahakkukunu kesmeyi unutmayın." },
+        { sn: 22, q: "136.03 Diğer Çeşitli Alacaklar güncel mi?", a: "Bu hesapta biriken belirsiz bakiyeleri ilgili hesaplara dağıtın." }
+    ]},
+    { cat: "3. Stoklar ve Duran Varlıklar (153-258)", items: [
+        { sn: 23, q: "153 Stok Hesapları (Zekatlık, Hububat, Ayni) güncel mi?", a: "Ramazan Şeriften kalan stokların çıkışını kontrol edin." },
+        { sn: 24, q: "153 Akdeniz Toros Mamül Alacakları mutabık mı?", a: "Toplu kayıtları detaylandırın, firma ile karşılıklı mutabık kalın." },
+        { sn: 25, q: "159 Verilen Sipariş Avansları firma ekstreleriyle mutabık mı?", a: "Faturası gelmemiş ödemeleri avans hesabında takip edin." },
+        { sn: 26, q: "196.01 Verilen Personel Avansları mutabakatı yapıldı mı?", a: "Personelin maaşından mahsup edilecek avansları netleştirin." },
+        { sn: 27, q: "250.01 İmarsız Yerler hesabı güncel mi?", a: "Tapu kayıtları ile mizanı karşılaştırın." },
+        { sn: 28, q: "250.02 İmarlı Yerler hesabı güncel mi?", a: "Yeni alınan veya imar durumu değişen arazileri güncelleyin." },
+        { sn: 29, q: "252 Binalar Hesabı (Lojman, Okul vb.) ait olduğu koda işlendi mi?", a: "Derbis kayıtları ile muhasebe kayıtlarının tam uyumunu sağlayın." },
+        { sn: 30, q: "254.01 Taşıtlar hesabı güncel mi?", a: "Trafik tescil kayıtları ile mizanı check edin." },
+        { sn: 31, q: "255 Demirbaş Hesapları güncel mi?", a: "Amortisman ayırma işlemlerini yıl sonu itibariyle tamamlayın." },
+        { sn: 32, q: "258 Yapılmakta Olan Yatırımlar hesabı güncel mi?", a: "İnşaat maliyetlerini bu hesapta doğru alt kırımlarda toplayın." },
+        { sn: 33, q: "258 hesabı merkezi hesap planına göre mi kullanıldı?", a: "İnşaat takip formatına titizlikle uyun." },
+        { sn: 34, q: "258 yerine 159'da takip edilmesi gereken hak ediş var mı?", a: "Faturası kesilmemiş ödemeleri 159'da tutun, hak edişte 258'e alın." },
+        { sn: 35, q: "İnşaatı biten yerler 258'den ilgili varlık koduna aktarıldı mı?", a: "Biten inşaatları 252 Binalar hesabına virmanlayarak kapatın." }
+    ]},
+    { cat: "4. Borçlar ve Yükümlülükler (300-336)", items: [
+        { sn: 36, q: "300.01 Banka Kredileri 31.12.2025 banka yazısı ile mutabık mı?", a: "Anapara ve faiz tahakkuklarını banka ekstresine göre ayırın." },
+        { sn: 37, q: "320.01 Firma Borçları ekstre kontrolü yapıldı mı?", a: "Tüm tedarikçilerden 31 Aralık tarihli mizan/ekstre isteyin." },
+        { sn: 38, q: "320.02 İnşaat Borçları ekstre kontrolü yapıldı mı?", a: "Müteahhit ve taşeron bakiyelerini netleştirin." },
+        { sn: 39, q: "320.03 Kurban Borçları hesapları güncel mi?", a: "Kurban alım satım farklarını ve borçları kontrol edin." },
+        { sn: 40, q: "320.04 Kira Borçları hesapları mutabık mı?", a: "Ödenmemiş kira borçlarının tahakkuklarını kontrol edin." },
+        { sn: 41, q: "320.06 Öğretmen Borçları eğitim mesulü ile mutabık mı?", a: "Ek ders ve prim borçlarını netleştirin." },
+        { sn: 42, q: "320.07 Şirketlerimize Borçlar ekstre ile mutabık mı?", a: "Grup içi şirketlerle karşılıklı mizan teyidi yapın." },
+        { sn: 43, q: "320.08 Fatura Borçları hesabı güncel mi?", a: "Gelen faturaların tamamının sisteme girildiğinden emin olun." },
+        { sn: 44, q: "Tekdüzene kaydı olmayan 320 borcu var mı?", a: "Kayıt dışı borç bırakmayın, tüm mali yükümlülükleri resmileştirin." },
+        { sn: 45, q: "321.01 Verilen Borç Senetleri hesabı güncel mi?", a: "Kurum adına verilen senetlerin vadesini ve tutarını kontrol edin." },
+        { sn: 46, q: "326.01 Kiraya Verilen Binadan Alınan Depozito güncel mi?", a: "Kiracılardan alınan depozitoları bu hesapta izole edin." },
+        { sn: 47, q: "326.02 İşle Alakalı Alınan Teminatlar işlendi mi?", a: "Alınan geçici veya kesin teminatları kaydedin." },
+        { sn: 48, q: "335 Personel Borçları tahakkukları güncel mi?", a: "Kategori artışlarını ve Aralık bordrosunu hesaba katın." },
+        { sn: 49, q: "630'dan doğrudan ödenen personel gideri var mı?", a: "Tüm personel ödemeleri 335 üzerinden geçmelidir, düzeltin." },
+        { sn: 50, q: "Personel grupları hesap planına doğru kaydedildi mi?", a: "Hoca, aşçı, sözleşmeli personel ayrımını kontrol edin." },
+        { sn: 51, q: "Personel 335-630 tahakkukları doğru mu?", a: "Brüt ücret, SGK işveren payı ve vergilerin uyumuna bakın." },
+        { sn: 52, q: "Ödenmemiş Sosyal Yardımların tahakkuku yapıldı mı?", a: "Yakacak, yol, düğün yardımı gibi hak edişleri kaydedin." },
+        { sn: 53, q: "336.01 Kurum TL Borçları mutabakatı yapıldı mı?", a: "Hata kontrolü menüsünden 'Cari Tip Raporu'nu inceleyin." },
+        { sn: 54, q: "336.02 Kurum Dolar Borçları ve stokları güncel mi?", a: "Dövizli borçları yıl sonu kuruyla değerleyin." },
+        { sn: 55, q: "336.03 Kurum Euro Borçları ve stokları güncel mi?", a: "Euro borç bakiyelerini ilgili kurumla teyit edin." },
+        { sn: 56, q: "336.04 Kurum Altın Borçları ve stokları güncel mi?", a: "Altın borçlarını gram ve güncel değer üzerinden kontrol edin." },
+        { sn: 57, q: "336.05 Elden TL Borçları (Şahıs) mutabakatı yapıldı mı?", a: "Şahıslardan alınan borçların dökümünü çıkarın." }
+    ]},
+    { cat: "5. Diğer Borçlar ve Emanetler (336-361)", items: [
+        { sn: 58, q: "336.06 Elden Dolar Borçları (Şahıs) mutabık mı?", a: "Şahıs dolar borçlarını güncel kurla mizanla eşitleyin." },
+        { sn: 59, q: "336.07 Elden Euro Borçları (Şahıs) mutabık mı?", a: "Euro borç stoklarını kontrol edin." },
+        { sn: 60, q: "336.07 Elden Altın Borçları (Şahıs) mutabık mı?", a: "Fiziki altın borçları ile sistem bakiyesini karşılaştırın." },
+        { sn: 61, q: "Döviz/Altın borçlarından TL'ye yanlış kaydedilen var mı?", a: "Kur farkı oluşmaması için para birimi kontrollerini yapın." },
+        { sn: 62, q: "Elden alınan tüm borçlar 336'da mı?", a: "Gelir/Gider hesaplarına borç kaydı yapılmadığından emin olun." },
+        { sn: 63, q: "336 kayıtlarına imzalı tutanaklar yüklendi mi?", a: "Her borç alımına ait PDF tutanağı sisteme ekleyin." },
+        { sn: 64, q: "340.01 Alınan Peşinatlar güncel mi?", a: "Faaliyeti biten peşinatları gelir hesaplarına aktarın." },
+        { sn: 65, q: "340.02 Alınan Emanetler (Umre, BES vb.) güncel mi?", a: "Emanet hesaplarının dökümünü kontrol edin." },
+        { sn: 66, q: "360.01 Stopaj Borçları her ay tahakkuk edildi mi?", a: "Muhtasar beyanname ile mizan uyumunu kontrol edin." },
+        { sn: 67, q: "360.02 Emlak Vergisi Borçları tahakkuk etti mi?", a: "Belediye borç dökümü ile mizanı eşitleyin." },
+        { sn: 68, q: "360.03 Yapılandırılmış Vergi Borçları mutabık mı?", a: "İnteraktif Vergi Dairesi dökümü ile mizanı karşılaştırın." },
+        { sn: 69, q: "361.01 Ödenecek SGK Borçları tahakkuku yapıldı mı?", a: "Aralık ayı SGK primini borç olarak kaydedin." },
+        { sn: 70, q: "361.02 İsteğe Bağlı Borçları tahakkuku güncel mi?", a: "İlgili personelin prim tahakkuklarını yapın." },
+        { sn: 71, q: "361.03 Ödenecek GSS Borçları tahakkuku güncel mi?", a: "Genel Sağlık Sigortası primlerini kontrol edin." }
+    ]},
+    { cat: "6. Operasyonel ve Gelir/Gider Kontrolleri (600-84)", items: [
+        { sn: 72, q: "Bağış makbuz numaraları sisteme belge no olarak işlendi mi?", a: "Makbuz takibi için belge numarası alanı kritiktir." },
+        { sn: 73, q: "31.12.2025 itibariyle tüm makbuzlar kaydedildi mi?", a: "Yarım koçanlar dahil tüm seri numaralarını bitirin." },
+        { sn: 74, q: "Talebe sözleşmeleri tutar ve tarih olarak mutabık mı?", a: "Velilerle ödeme planlarını teyit edin." },
+        { sn: 75, q: "Sadaka kutuları ve kumbaralar sisteme işlendi mi?", a: "Dağıtım ve toplama tarihlerini güncelleyin." },
+        { sn: 76, q: "Adak kurban ve kermes kurban adedi eşit mi?", a: "Adet farklarını devirden önce mutlaka sıfırlayın." },
+        { sn: 77, q: "Takvim adetleri Çamlıca ile mutabık mı?", a: "Fiziki stok ile Çamlıca ekstresini eşitleyin." },
+        { sn: 78, q: "600.03.99 Diğer Gelirler hesabı incelendi mi?", a: "Yanlışlıkla bu koda atılan asıl gelirleri ayıklayın." },
+        { sn: 79, q: "630.04 Diğer Çeşitli Gider hesabı incelendi mi?", a: "Giderlerin asıl fonksiyonel kodlarına dağıtıldığından emin olun." },
+        { sn: 80, q: "630.02.99 Muhtelif Giderler incelendi mi?", a: "Belirsiz gider kayıtlarını minimize edin." },
+        { sn: 81, q: "Tüm giderler ait olduğu koda işlendi mi?", a: "Hesap sorgulama ile mantıksal hataları tarayın." },
+        { sn: 82, q: "Aylık Gelir gider raporunda mükerrer kayıt var mı?", a: "Aynı tutarlı çift kayıtları ayıklayın." },
+        { sn: 83, q: "Mizandaki tüm kayıtlar fiili durumla mutabık mı?", a: "Mizanı son bir kez satır satır gözden geçirin." },
+        { sn: 84, q: "Hesaplar doğru bakiye veriyor mu? (Borç/Alacak)", a: "Ters bakiye veren hesaplar raporunu çalıştırıp hataları sıfırlayın." }
+    ]}
+];
+
+const mainContainer = document.getElementById('main-container');
+const completedList = document.getElementById('completed-list');
+
+function speakDavudi(text) {
+    window.speechSynthesis.cancel();
+    const msg = new SpeechSynthesisUtterance(text);
+    msg.lang = 'tr-TR';
+    msg.pitch = 0.55; 
+    msg.rate = 0.8; 
+    window.speechSynthesis.speak(msg);
+}
+
+function updateProgress() {
+    const total = 84;
+    const checked = document.querySelectorAll('input:checked').length;
+    const perc = Math.round((checked / total) * 100);
+    document.getElementById('progress-bar').style.width = perc + '%';
+    document.getElementById('perc').innerText = perc + '%';
+    document.getElementById('count').innerText = checked;
+}
+
+function handleTaskMove(checkbox, itemId) {
+    const itemElement = document.getElementById(itemId);
+    if (checkbox.checked) {
+        itemElement.classList.add('completed');
+        completedList.appendChild(itemElement);
+    } else {
+        itemElement.classList.remove('completed');
+        // Orijinal kategorisine geri gönder
+        const originalCatId = itemElement.getAttribute('data-cat');
+        document.getElementById(originalCatId).appendChild(itemElement);
+    }
+    updateProgress();
+}
+
+// Uygulamayı İnşa Et
+data.forEach((category, index) => {
+    const catId = `cat-${index}`;
+    const card = document.createElement('div');
+    card.className = 'category-card';
+    card.innerHTML = `<div class="category-header">${category.cat}</div><div id="${catId}"></div>`;
+    mainContainer.appendChild(card);
+    
+    const catList = document.getElementById(catId);
+    
+    category.items.forEach(item => {
+        const itemId = `item-${item.sn}`;
+        const row = document.createElement('div');
+        row.className = 'item';
+        row.id = itemId;
+        row.setAttribute('data-cat', catId);
+        row.innerHTML = `
+            <div class="checkbox-wrapper">
+                <input type="checkbox" onchange="handleTaskMove(this, '${itemId}')">
+            </div>
+            <div class="item-body">
+                <div class="item-text">${item.sn}. ${item.q}</div>
+                <small class="advice">💡 Tavsiye: ${item.advice || item.a}</small>
+            </div>
+            <button class="btn-audio" onclick="speakDavudi('${item.a}')">🎙️</button>
+        `;
+        catList.appendChild(row);
+    });
+});
+</script>
+</body>
+</html>
